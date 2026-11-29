@@ -175,7 +175,7 @@ export async function POST(request: NextRequest) {
                         where: { id: item.productId },
                         data: {
                             stock: { increment: item.quantity },
-                            purchasePrice: item.unitCost,
+                            costPrice: item.unitCost,
                         },
                     });
                 }

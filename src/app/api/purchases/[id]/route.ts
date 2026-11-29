@@ -112,7 +112,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
             where: { id: item.productId },
             data: {
               stock: { increment: item.quantity },
-              purchasePrice: item.unitCost,
+              costPrice: item.unitCost,
             },
           });
         }

@@ -161,8 +161,8 @@ const generateInvoiceNumber = (): string => {
 const getErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : 'Terjadi kesalahan.';
 
-const createEmptyDraftItem = (): DraftPurchaseItem => ({
-  key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+const createEmptyDraftItem = (key = 'item-0'): DraftPurchaseItem => ({
+  key,
   productId: '',
   quantity: '1',
   unitCost: '',
@@ -382,10 +382,10 @@ export default function PurchasingPage() {
       prev.map((item, itemIndex) =>
         itemIndex === index
           ? {
-              ...item,
-              productId: nextProductId,
-              unitCost: product ? String(toNumber(product.costPrice)) : item.unitCost,
-            }
+            ...item,
+            productId: nextProductId,
+            unitCost: product ? String(toNumber(product.costPrice)) : item.unitCost,
+          }
           : item
       )
     );
@@ -475,11 +475,10 @@ export default function PurchasingPage() {
       {/* Toast */}
       {toast && (
         <div
-          className={`flex items-center justify-between gap-3 p-4 rounded-2xl text-xs shadow-xs border ${
-            toast.type === 'success'
+          className={`flex items-center justify-between gap-3 p-4 rounded-2xl text-xs shadow-xs border ${toast.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
               : 'bg-red-50 border-red-200 text-red-800'
-          }`}
+            }`}
         >
           <div className="flex items-center gap-2.5 font-medium">
             {toast.type === 'success' ? (
@@ -701,7 +700,7 @@ export default function PurchasingPage() {
                             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                           >
                             {acceptPurchaseMutation.isPending &&
-                            acceptPurchaseMutation.variables === purchase.id ? (
+                              acceptPurchaseMutation.variables === purchase.id ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
                               <PackageCheck className="w-3.5 h-3.5" />
