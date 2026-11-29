@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -14,6 +14,10 @@ import {
   Store,
   Menu,
   X,
+  ShoppingBag,
+  Wallet,
+  Truck,
+  LogOut,
 } from "lucide-react";
 
 const navItems = [
@@ -21,14 +25,20 @@ const navItems = [
   { href: "/pos", label: "POS Kasir", icon: ShoppingCart },
   { href: "/products", label: "Produk", icon: Package },
   { href: "/categories", label: "Kategori", icon: Tags },
+  { href: "/suppliers", label: "Pemasok", icon: Truck },
+  { href: "/purchasing", label: "Pembelian", icon: ShoppingBag },
   { href: "/inventory", label: "Inventori", icon: Warehouse },
   { href: "/transactions", label: "Transaksi", icon: Receipt },
+  { href: "/accounting", label: "Keuangan", icon: Wallet },
   { href: "/reports", label: "Laporan", icon: BarChart3 },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   if (pathname === "/login") {
     return null;
@@ -36,6 +46,34 @@ export default function Sidebar() {
 
   const toggleSidebar = () => setIsOpen((prev) => !prev);
   const closeSidebar = () => setIsOpen(false);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    setLogoutError(null);
+
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.message ?? "Gagal logout. Silakan coba lagi.");
+      }
+
+      closeSidebar();
+      router.replace("/login");
+      router.refresh();
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error
+          ? error.message
+          : "Gagal logout. Silakan coba lagi."
+      );
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <>
@@ -126,7 +164,7 @@ export default function Sidebar() {
         </div>
 
         {/* Footer Status */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50/50">
+        <div className="p-4 border-t border-slate-100 bg-slate-50/50 space-y-3">
           <div className="flex items-center gap-3 px-2 py-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
             <div className="flex-1 min-w-0">
@@ -134,6 +172,20 @@ export default function Sidebar() {
               <p className="text-[10px] text-slate-400">v1.0 • Online</p>
             </div>
           </div>
+
+          {logoutError && (
+            <p className="px-2 text-xs font-medium text-red-600">{logoutError}</p>
+          )}
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>{isLoggingOut ? "Keluar..." : "Logout"}</span>
+          </button>
         </div>
       </aside>
     </>

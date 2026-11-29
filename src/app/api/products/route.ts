@@ -160,28 +160,91 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const product = await prisma.product.create({
-      data: {
-        categoryId: validatedData.categoryId,
-        name: validatedData.name,
-        sku: validatedData.sku,
-        barcode: validatedData.barcode || null,
-        description: validatedData.description || null,
-        price: validatedData.price,
-        costPrice: validatedData.costPrice,
-        stock: validatedData.stock,
-        minStock: validatedData.minStock,
-        image: validatedData.image || null,
-        isActive: validatedData.isActive,
-      },
-      include: { category: true },
+    const initialStock = Number(validatedData.stock || 0);
+    const costPrice = Number(validatedData.costPrice || 0);
+    const totalValuation = initialStock * costPrice;
+
+    // Cari akun COA jika produk langsung memiliki stok awal bernilai
+    let inventoryAccount = null;
+    let equityAccount = null;
+
+    if (initialStock > 0 && totalValuation > 0) {
+      [inventoryAccount, equityAccount] = await Promise.all([
+        prisma.account.findUnique({ where: { code: '1-1004' } }), // Persediaan Barang Dagang (ASSET)
+        prisma.account.findUnique({ where: { code: '3-1001' } }), // Modal Pemilik / Saldo Awal (EQUITY)
+      ]);
+
+      if (!inventoryAccount || !equityAccount) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Akun COA Persediaan (1-1004) atau Modal (3-1001) belum tersedia. Silakan jalankan seed COA terlebih dahulu.',
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Eksekusi pembuatan produk & jurnal dalam satu transaksi atomik
+    const result = await prisma.$transaction(async (tx) => {
+      const product = await tx.product.create({
+        data: {
+          categoryId: validatedData.categoryId,
+          name: validatedData.name,
+          sku: validatedData.sku,
+          barcode: validatedData.barcode || null,
+          description: validatedData.description || null,
+          price: validatedData.price,
+          costPrice: validatedData.costPrice,
+          stock: initialStock,
+          minStock: validatedData.minStock,
+          image: validatedData.image || null,
+          isActive: validatedData.isActive,
+        },
+        include: { category: true },
+      });
+
+      if (initialStock > 0 && totalValuation > 0 && inventoryAccount && equityAccount) {
+        const now = new Date();
+        const yearMonth = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+
+        await tx.journalEntry.create({
+          data: {
+            entryNumber: `JRN-${yearMonth}-${randomSuffix}`,
+            date: now,
+            description: `Persediaan Awal Produk: ${product.name} (${initialStock} unit @ ${costPrice})`,
+            status: 'POSTED',
+            referenceType: 'PRODUCT_INITIAL',
+            referenceId: product.id,
+            lines: {
+              create: [
+                {
+                  accountId: inventoryAccount.id,
+                  description: `Stok awal ${product.sku} - ${product.name}`,
+                  debit: totalValuation,
+                  credit: 0,
+                },
+                {
+                  accountId: equityAccount.id,
+                  description: `Modal persediaan awal ${product.sku}`,
+                  debit: 0,
+                  credit: totalValuation,
+                },
+              ],
+            },
+          },
+        });
+      }
+
+      return product;
     });
 
     return NextResponse.json(
       {
         success: true,
         message: 'Produk berhasil dibuat',
-        data: product,
+        data: result,
       },
       { status: 201 }
     );

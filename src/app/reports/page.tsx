@@ -19,7 +19,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+
+const formatRupiah = (value: number) => formatCurrency(value);
 import {
   ResponsiveContainer,
   BarChart,
@@ -33,6 +34,7 @@ import {
   Cell,
   Legend
 } from 'recharts';
+import { Button } from '@/components/ui/button';
 
 interface ReportSummary {
   totalTransactions: number;
@@ -208,97 +210,91 @@ export default function ReportsPage() {
   })) || [];
 
   return (
-    <div className="space-y-6 p-6 max-w-7xl mx-auto pb-16">
+    <div className="flex flex-col min-h-screen bg-slate-50 font-sans text-slate-800 p-4 lg:p-6 space-y-4">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-5">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <BarChart3 className="size-7 text-indigo-600 dark:text-indigo-400" />
-            Laporan & Analitik Penjualan
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <BarChart3 className="w-7 h-7 text-indigo-600" /> Laporan & Analitik
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Pantau performa penjualan, margin keuangan, dan statistik produk secara real-time.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Pantau performa penjualan, margin keuangan, dan statistik produk secara real-time
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
+          <button
             onClick={() => refetch()}
             disabled={isFetching}
-            className="gap-1.5"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-50 active:scale-95 cursor-pointer"
           >
-            <RefreshCw className={`size-4 ${isFetching ? 'animate-spin' : ''}`} />
-            Segarkan
-          </Button>
-          <Button
-            variant="default"
-            size="sm"
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} /> Segarkan
+          </button>
+          <button
             onClick={handleExportCSV}
             disabled={!data || isLoading}
-            className="gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors shadow-sm disabled:opacity-50 active:scale-95 cursor-pointer"
           >
-            <Download className="size-4" />
-            Ekspor CSV
-          </Button>
+            <Download className="w-3.5 h-3.5" /> Ekspor CSV
+          </button>
         </div>
       </div>
 
       {/* Date Filter & Presets */}
-      <div className="rounded-xl border border-border bg-card p-4 space-y-3 shadow-xs">
-        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <Calendar className="size-4 text-indigo-500" />
+      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
+          <Calendar className="w-4 h-4 text-indigo-600" />
           Filter Rentang Tanggal
         </div>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
-              <label className="text-xs text-muted-foreground font-medium">Dari:</label>
+              <label className="text-xs font-medium text-slate-500">Dari:</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs text-muted-foreground font-medium">Sampai:</label>
+              <label className="text-xs font-medium text-slate-500">Sampai:</label>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
             {(startDate || endDate) && (
-              <Button
-                variant="ghost"
-                size="xs"
+              <button
                 onClick={() => setPresetDate('all')}
-                className="text-muted-foreground hover:text-foreground text-xs"
+                className="text-xs font-medium text-slate-500 hover:text-indigo-600 hover:underline px-2 py-1 transition-colors cursor-pointer"
               >
                 Reset Filter
-              </Button>
+              </button>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-muted-foreground font-medium mr-1">Preset:</span>
-            <Button variant="outline" size="xs" onClick={() => setPresetDate('today')}>
-              Hari Ini
-            </Button>
-            <Button variant="outline" size="xs" onClick={() => setPresetDate('7days')}>
-              7 Hari
-            </Button>
-            <Button variant="outline" size="xs" onClick={() => setPresetDate('30days')}>
-              30 Hari
-            </Button>
-            <Button variant="outline" size="xs" onClick={() => setPresetDate('thisMonth')}>
-              Bulan Ini
-            </Button>
-            <Button variant="outline" size="xs" onClick={() => setPresetDate('all')}>
-              Semua
-            </Button>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Preset:</span>
+            {['today', '7days', '30days', 'thisMonth', 'all'].map((preset) => {
+              const labels: Record<string, string> = {
+                today: 'Hari Ini',
+                '7days': '7 Hari',
+                '30days': '30 Hari',
+                thisMonth: 'Bulan Ini',
+                all: 'Semua'
+              };
+              return (
+                <button
+                  key={preset}
+                  onClick={() => setPresetDate(preset as any)}
+                  className="px-3 py-1.5 text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all active:scale-95 cursor-pointer"
+                >
+                  {labels[preset]}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -318,15 +314,19 @@ export default function ReportsPage() {
 
       {/* Loading Skeleton */}
       {isLoading && (
-        <div className="space-y-6 animate-pulse">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="space-y-4 animate-pulse">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 rounded-xl bg-muted/60" />
+              <div key={i} className="bg-white rounded-xl p-6 border border-slate-200 space-y-3 shadow-xs">
+                <div className="h-3 bg-slate-100 rounded w-1/2"></div>
+                <div className="h-6 bg-slate-100 rounded w-3/4"></div>
+                <div className="h-3 bg-slate-100 rounded w-1/4"></div>
+              </div>
             ))}
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="h-72 rounded-xl bg-muted/60" />
-            <div className="h-72 rounded-xl bg-muted/60" />
+            <div className="bg-white rounded-xl h-80 border border-slate-200 shadow-xs" />
+            <div className="bg-white rounded-xl h-80 border border-slate-200 shadow-xs" />
           </div>
         </div>
       )}
@@ -335,85 +335,55 @@ export default function ReportsPage() {
       {!isLoading && data && (
         <>
           {/* Key Metric Summary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Total Revenue */}
-            <div className="rounded-xl border border-border bg-card p-5 shadow-xs transition-all hover:border-indigo-200 dark:hover:border-indigo-800">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Total Pendapatan
-                </span>
-                <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/60 p-2 text-indigo-600 dark:text-indigo-400">
-                  <DollarSign className="size-5" />
-                </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-start justify-between">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Pendapatan</p>
+                <p className="text-xl font-extrabold text-slate-900">{formatRupiah(data.financials.totalRevenue)}</p>
+                <p className="text-[10px] text-slate-400 font-medium">Kotor: {formatRupiah(data.summary.totalGrossSales)}</p>
               </div>
-              <div className="mt-3">
-                <div className="text-2xl font-bold text-foreground">
-                  {formatCurrency(data.financials.totalRevenue)}
-                </div>
-                <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span>Kotor: {formatCurrency(data.summary.totalGrossSales)}</span>
-                </div>
+              <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
+                <DollarSign className="w-5 h-5" />
               </div>
             </div>
 
             {/* Gross Profit & Margin */}
-            <div className="rounded-xl border border-border bg-card p-5 shadow-xs transition-all hover:border-emerald-200 dark:hover:border-emerald-800">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Laba Kotor
-                </span>
-                <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 p-2 text-emerald-600 dark:text-emerald-400">
-                  <TrendingUp className="size-5" />
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-start justify-between">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Laba Kotor</p>
+                <p className="text-xl font-extrabold text-slate-900">{formatRupiah(data.financials.grossProfit)}</p>
+                <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600">
+                  <Percent className="w-3 h-3" />
+                  <span>{data.financials.profitMarginPercent.toFixed(1)}% Margin</span>
                 </div>
               </div>
-              <div className="mt-3">
-                <div className="text-2xl font-bold text-foreground">
-                  {formatCurrency(data.financials.grossProfit)}
-                </div>
-                <div className="mt-1 flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <Percent className="size-3.5" />
-                  <span>{data.financials.profitMarginPercent.toFixed(1)}% Margin Profit</span>
-                </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
+                <TrendingUp className="w-5 h-5" />
               </div>
             </div>
 
             {/* Total Transactions */}
-            <div className="rounded-xl border border-border bg-card p-5 shadow-xs transition-all hover:border-amber-200 dark:hover:border-amber-800">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Total Transaksi
-                </span>
-                <div className="rounded-lg bg-amber-50 dark:bg-amber-950/60 p-2 text-amber-600 dark:text-amber-400">
-                  <ShoppingBag className="size-5" />
-                </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-start justify-between">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Transaksi</p>
+                <p className="text-xl font-extrabold text-slate-900">{data.summary.totalTransactions.toLocaleString('id-ID')}</p>
+                <p className="text-[10px] text-slate-400 font-medium">Rata-rata: {formatRupiah(data.summary.averageTransactionValue)}</p>
               </div>
-              <div className="mt-3">
-                <div className="text-2xl font-bold text-foreground">
-                  {data.summary.totalTransactions.toLocaleString('id-ID')}
-                </div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  Rata-rata: {formatCurrency(data.summary.averageTransactionValue)}
-                </div>
+              <div className="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+                <ShoppingBag className="w-5 h-5" />
               </div>
             </div>
 
             {/* HPP (Cost of Goods) */}
-            <div className="rounded-xl border border-border bg-card p-5 shadow-xs transition-all hover:border-rose-200 dark:hover:border-rose-800">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Total HPP (Modal)
-                </span>
-                <div className="rounded-lg bg-rose-50 dark:bg-rose-950/60 p-2 text-rose-600 dark:text-rose-400">
-                  <CreditCard className="size-5" />
-                </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-start justify-between">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total HPP (Modal)</p>
+                <p className="text-xl font-extrabold text-slate-900">{formatRupiah(data.financials.totalCostOfGoods)}</p>
+                <p className="text-[10px] text-slate-400 font-medium">Diskon: {formatRupiah(data.summary.totalDiscount)}</p>
               </div>
-              <div className="mt-3">
-                <div className="text-2xl font-bold text-foreground">
-                  {formatCurrency(data.financials.totalCostOfGoods)}
-                </div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  Diskon: {formatCurrency(data.summary.totalDiscount)}
-                </div>
+              <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
+                <CreditCard className="w-5 h-5" />
               </div>
             </div>
           </div>
@@ -421,15 +391,13 @@ export default function ReportsPage() {
           {/* Visual Charts Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Category Performance Chart */}
-            <div className="rounded-xl border border-border bg-card p-5 shadow-xs flex flex-col">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
-                    <Layers className="size-4 text-indigo-500" />
-                    Omset Berdasarkan Kategori
-                  </h2>
-                  <p className="text-xs text-muted-foreground">Total nilai penjualan per kategori produk</p>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col">
+              <div className="flex items-center justify-between mb-6 p-2 bg-slate-50/50 rounded-lg border border-slate-100">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-indigo-600" />
+                  <h2 className="text-sm font-bold text-slate-900">Omset Berdasarkan Kategori</h2>
                 </div>
+                <span className="text-[10px] text-slate-500 font-medium bg-white px-2 py-0.5 rounded border border-slate-100 uppercase tracking-tighter">Penjualan</span>
               </div>
               <div className="h-72 w-full mt-2">
                 {categoryChartData.length > 0 ? (
@@ -445,10 +413,10 @@ export default function ReportsPage() {
                       />
                       <YAxis
                         tick={{ fontSize: 11 }}
-                        tickFormatter={(v) => `Rp${(v / 1000).toLocaleString('id-ID')}k`}
+                        tickFormatter={(v) => formatRupiah(Number(v))}
                       />
                       <Tooltip
-                        formatter={(val: any) => [formatCurrency(Number(val) || 0), 'Omset']}
+                        formatter={(val: any) => [formatRupiah(Number(val) || 0), 'Omset']}
                         contentStyle={{
                           backgroundColor: 'var(--color-card, #ffffff)',
                           borderColor: 'var(--color-border, #e2e8f0)',
@@ -468,15 +436,13 @@ export default function ReportsPage() {
             </div>
 
             {/* Payment Method Chart */}
-            <div className="rounded-xl border border-border bg-card p-5 shadow-xs flex flex-col">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
-                    <PieChartIcon className="size-4 text-emerald-500" />
-                    Distribusi Metode Pembayaran
-                  </h2>
-                  <p className="text-xs text-muted-foreground">Proporsi nominal transaksi per metode</p>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col">
+              <div className="flex items-center justify-between mb-6 p-2 bg-slate-50/50 rounded-lg border border-slate-100">
+                <div className="flex items-center gap-2">
+                  <PieChartIcon className="w-5 h-5 text-emerald-600" />
+                  <h2 className="text-sm font-bold text-slate-900">Distribusi Pembayaran</h2>
                 </div>
+                <span className="text-[10px] text-slate-500 font-medium bg-white px-2 py-0.5 rounded border border-slate-100 uppercase tracking-tighter">Metode</span>
               </div>
               <div className="h-72 w-full mt-2 flex items-center justify-center">
                 {paymentChartData.length > 0 ? (
@@ -498,7 +464,7 @@ export default function ReportsPage() {
                         ))}
                       </Pie>
                       <Tooltip
-                        formatter={(val: any) => [formatCurrency(Number(val) || 0), 'Total']}
+                        formatter={(val: any) => [formatRupiah(Number(val) || 0), 'Total']}
                         contentStyle={{
                           backgroundColor: 'var(--color-card, #ffffff)',
                           borderColor: 'var(--color-border, #e2e8f0)',
@@ -518,87 +484,147 @@ export default function ReportsPage() {
           </div>
 
           {/* Financial Breakdown Table */}
-          <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-            <div className="p-4 border-b border-border bg-muted/30 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
-                <FileText className="size-4 text-indigo-600 dark:text-indigo-400" />
-                Rincian Laporan Keuangan
-              </h2>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            {/* Header */}
+            <div className="p-4 lg:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900">Rincian Laporan Keuangan</h2>
+                  <p className="text-[11px] text-slate-500">
+                    Ringkasan arus penjualan, potongan, pajak, dan laba kotor
+                  </p>
+                </div>
+              </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-muted/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border">
-                  <tr>
-                    <th className="py-3 px-4">Komponen Keuangan</th>
-                    <th className="py-3 px-4 text-right">Jumlah (Rp)</th>
-                    <th className="py-3 px-4 text-right">Keterangan</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border text-foreground">
-                  <tr className="hover:bg-muted/20">
-                    <td className="py-3 px-4 font-medium">Penjualan Kotor (Gross Sales)</td>
-                    <td className="py-3 px-4 text-right font-mono">{formatCurrency(data.summary.totalGrossSales)}</td>
-                    <td className="py-3 px-4 text-right text-xs text-muted-foreground">Total sebelum diskon & pajak</td>
-                  </tr>
-                  <tr className="hover:bg-muted/20">
-                    <td className="py-3 px-4 font-medium text-rose-600 dark:text-rose-400">- Total Diskon</td>
-                    <td className="py-3 px-4 text-right font-mono text-rose-600 dark:text-rose-400">
-                      -{formatCurrency(data.summary.totalDiscount)}
-                    </td>
-                    <td className="py-3 px-4 text-right text-xs text-muted-foreground">Potongan harga produk/transaksi</td>
-                  </tr>
-                  <tr className="hover:bg-muted/20">
-                    <td className="py-3 px-4 font-medium text-amber-600 dark:text-amber-400">+ Total Pajak</td>
-                    <td className="py-3 px-4 text-right font-mono text-amber-600 dark:text-amber-400">
-                      +{formatCurrency(data.summary.totalTax)}
-                    </td>
-                    <td className="py-3 px-4 text-right text-xs text-muted-foreground">Pajak yang dikumpulkan</td>
-                  </tr>
-                  <tr className="bg-indigo-50/50 dark:bg-indigo-950/20 font-semibold">
-                    <td className="py-3.5 px-4 text-indigo-900 dark:text-indigo-200">= Pendapatan Bersih (Net Revenue)</td>
-                    <td className="py-3.5 px-4 text-right font-mono text-indigo-900 dark:text-indigo-200">
-                      {formatCurrency(data.financials.totalRevenue)}
-                    </td>
-                    <td className="py-3.5 px-4 text-right text-xs text-indigo-700 dark:text-indigo-300">Total penerimaan bersih</td>
-                  </tr>
-                  <tr className="hover:bg-muted/20">
-                    <td className="py-3 px-4 font-medium text-rose-600 dark:text-rose-400">- HPP (Harga Pokok Penjualan)</td>
-                    <td className="py-3 px-4 text-right font-mono text-rose-600 dark:text-rose-400">
-                      -{formatCurrency(data.financials.totalCostOfGoods)}
-                    </td>
-                    <td className="py-3 px-4 text-right text-xs text-muted-foreground">Total biaya modal produk terjual</td>
-                  </tr>
-                  <tr className="bg-emerald-50/50 dark:bg-emerald-950/20 font-bold text-emerald-950 dark:text-emerald-100">
-                    <td className="py-3.5 px-4 flex items-center gap-1.5">
-                      <ArrowUpRight className="size-4 text-emerald-600 dark:text-emerald-400" />
-                      = Laba Kotor (Gross Profit)
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-mono">
-                      {formatCurrency(data.financials.grossProfit)}
-                    </td>
-                    <td className="py-3.5 px-4 text-right text-xs font-normal text-emerald-700 dark:text-emerald-300">
-                      Margin Profit: {data.financials.profitMarginPercent.toFixed(2)}%
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+
+            {/* Rows */}
+            <div className="p-4 space-y-2 text-xs">
+              {/* Penjualan Kotor */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-3.5 py-3 rounded-xl hover:bg-slate-50 transition-colors">
+                <div>
+                  <div className="font-semibold text-slate-800">Penjualan Kotor (Gross Sales)</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    Total sebelum diskon &amp; pajak
+                  </div>
+                </div>
+                <div className="font-mono font-bold text-slate-900 sm:text-right">
+                  {formatRupiah(data.summary.totalGrossSales)}
+                </div>
+              </div>
+
+              {/* Diskon */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-3.5 py-3 rounded-xl hover:bg-slate-50 transition-colors">
+                <div>
+                  <div className="font-semibold text-slate-800 flex items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold">
+                      -
+                    </span>
+                    <span>Total Diskon</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 pl-7">
+                    Potongan harga produk/transaksi
+                  </div>
+                </div>
+                <div className="font-mono font-bold text-rose-700 sm:text-right">
+                  -{formatRupiah(data.summary.totalDiscount)}
+                </div>
+              </div>
+
+              {/* Pajak */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-3.5 py-3 rounded-xl hover:bg-slate-50 transition-colors">
+                <div>
+                  <div className="font-semibold text-slate-800 flex items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-mono font-bold">
+                      +
+                    </span>
+                    <span>Total Pajak</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 pl-7">
+                    Pajak yang dikumpulkan
+                  </div>
+                </div>
+                <div className="font-mono font-bold text-amber-800 sm:text-right">
+                  +{formatRupiah(data.summary.totalTax)}
+                </div>
+              </div>
+
+              {/* Subtotal: Pendapatan Bersih */}
+              <div className="my-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80">
+                <div>
+                  <div className="font-bold text-indigo-950 flex items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-indigo-600 text-white font-mono font-bold">
+                      =
+                    </span>
+                    <span>Pendapatan Bersih (Net Revenue)</span>
+                  </div>
+                  <div className="text-[11px] text-indigo-700 mt-0.5 pl-7">
+                    Total penerimaan bersih
+                  </div>
+                </div>
+                <div className="font-mono font-bold text-indigo-950 sm:text-right">
+                  {formatRupiah(data.financials.totalRevenue)}
+                </div>
+              </div>
+
+              {/* HPP */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-3.5 py-3 rounded-xl hover:bg-slate-50 transition-colors">
+                <div>
+                  <div className="font-semibold text-slate-800 flex items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold">
+                      -
+                    </span>
+                    <span>HPP (Harga Pokok Penjualan)</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 pl-7">
+                    Total biaya modal produk terjual
+                  </div>
+                </div>
+                <div className="font-mono font-bold text-rose-700 sm:text-right">
+                  -{formatRupiah(data.financials.totalCostOfGoods)}
+                </div>
+              </div>
+
+              {/* Laba Kotor */}
+              <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-4 rounded-xl bg-emerald-50/80 border border-emerald-200">
+                <div>
+                  <div className="font-bold text-emerald-950 flex items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-emerald-600 text-white font-mono font-bold">
+                      =
+                    </span>
+                    <span>Laba Kotor (Gross Profit)</span>
+                    <ArrowUpRight className="w-4 h-4 text-emerald-600 shrink-0" />
+                  </div>
+                  <div className="text-[11px] text-emerald-800 mt-0.5 pl-7">
+                    Margin Profit:{' '}
+                    <span className="font-mono font-semibold">
+                      {data.financials.profitMarginPercent.toFixed(2)}%
+                    </span>
+                  </div>
+                </div>
+                <div className="font-mono text-sm font-bold text-emerald-900 sm:text-right">
+                  {formatRupiah(data.financials.grossProfit)}
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Top Selling Products Breakdown */}
-          <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-            <div className="p-4 border-b border-border bg-muted/30 flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-foreground">Performa Produk Terlaris</h2>
-                <p className="text-xs text-muted-foreground">Urutan produk berdasarkan kuantitas terjual</p>
+          <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="w-5 h-5 text-indigo-600" />
+                <h2 className="text-sm font-bold text-slate-900">Performa Produk Terlaris</h2>
               </div>
-              <span className="text-xs text-muted-foreground font-medium">
-                {data.topProducts.length} Produk Terjual
+              <span className="bg-indigo-100 text-indigo-700 font-semibold text-[10px] px-2 py-0.5 rounded-full">
+                {data.topProducts.length} Item
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-muted/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border">
+                <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                   <tr>
                     <th className="py-3 px-4">Produk</th>
                     <th className="py-3 px-4">SKU</th>
@@ -623,12 +649,12 @@ export default function ReportsPage() {
                         <td className="py-3 px-4 text-center font-semibold text-indigo-600 dark:text-indigo-400">
                           {p.totalQuantity}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono">{formatCurrency(p.totalRevenue)}</td>
+                        <td className="py-3 px-4 text-right font-mono">{formatRupiah(p.totalRevenue)}</td>
                         <td className="py-3 px-4 text-right font-mono text-muted-foreground">
-                          {formatCurrency(p.totalCost)}
+                          {formatRupiah(p.totalCost)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                          {formatCurrency(p.totalProfit)}
+                          {formatRupiah(p.totalProfit)}
                         </td>
                       </tr>
                     ))
@@ -639,15 +665,18 @@ export default function ReportsPage() {
           </div>
 
           {/* Category & Payment Breakdown Grids */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-12">
             {/* Category breakdown */}
-            <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-              <div className="p-4 border-b border-border bg-muted/30">
-                <h2 className="text-base font-semibold text-foreground">Rincian Penjualan Kategori</h2>
+            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-indigo-600" />
+                  <h2 className="text-sm font-bold text-slate-900">Penjualan Kategori</h2>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-muted/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border">
+                  <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                     <tr>
                       <th className="py-3 px-4">Kategori</th>
                       <th className="py-3 px-4 text-center">Terjual</th>
@@ -667,7 +696,7 @@ export default function ReportsPage() {
                           <td className="py-3 px-4 font-medium">{c.categoryName}</td>
                           <td className="py-3 px-4 text-center text-muted-foreground">{c.totalQuantity} item</td>
                           <td className="py-3 px-4 text-right font-mono font-medium">
-                            {formatCurrency(c.totalRevenue)}
+                            {formatRupiah(c.totalRevenue)}
                           </td>
                         </tr>
                       ))
@@ -678,13 +707,16 @@ export default function ReportsPage() {
             </div>
 
             {/* Payment method breakdown */}
-            <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-              <div className="p-4 border-b border-border bg-muted/30">
-                <h2 className="text-base font-semibold text-foreground">Rincian Metode Pembayaran</h2>
+            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+                <div className="flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-indigo-600" />
+                  <h2 className="text-sm font-bold text-slate-900">Metode Pembayaran</h2>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-muted/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border">
+                  <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                     <tr>
                       <th className="py-3 px-4">Metode</th>
                       <th className="py-3 px-4 text-center">Jumlah Transaksi</th>
@@ -706,7 +738,7 @@ export default function ReportsPage() {
                           </td>
                           <td className="py-3 px-4 text-center text-muted-foreground">{pm.count}x</td>
                           <td className="py-3 px-4 text-right font-mono font-medium">
-                            {formatCurrency(pm.amount)}
+                            {formatRupiah(pm.amount)}
                           </td>
                         </tr>
                       ))
